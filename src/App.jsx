@@ -141,8 +141,20 @@ const visible = useMemo(() => {
   <header className="site-header"><div className="header-inner">
    <a className="brand" href="#home" onClick={e=>{e.preventDefault();scrollTo("home");}}><span className="brand-mark"><MapPinned size={22}/></span><span><b>{t.brand}</b><small>{t.tagline}</small></span></a>
    <nav className={menu?"nav-links open":"nav-links"}><button onClick={()=>scrollTo("home")}>{t.navHome}</button><button onClick={()=>scrollTo("explore")}>{t.navExplore}</button><button onClick={()=>scrollTo("map")}>{t.navMap}</button><button onClick={()=>scrollTo("about")}>{t.navAbout}</button></nav>
-   <div className="header-actions"><button className="language-button" onClick={changeLang}><Globe2 size={17}/>{t.language}</button><button className="add-top" onClick={()=>setShowForm(true)}><Plus size={17}/>{t.addShop}</button><button className="menu-button" aria-label="Menu" onClick={()=>setMenu(!menu)}>{menu?<X/>:<Menu/>}</button></div>
-  </div></header>
+<div className="header-actions">
+  <button className="language-button" onClick={changeLang}>
+    <Globe2 size={17}/>{t.language}
+  </button>
+  <button className="language-button" onClick={()=>window.location.href="/admin"}>
+    <Store size={17}/>{rtl?"الإدارة":"Admin"}
+  </button>
+  <button className="add-top" onClick={()=>setShowForm(true)}>
+    <Plus size={17}/>{t.addShop}
+  </button>
+  <button className="menu-button" aria-label="Menu" onClick={()=>setMenu(!menu)}>
+    {menu?<X/>:<Menu/>}
+  </button>
+</div>  </div></header>
   <main>
    <section className="hero" id="home"><div className="hero-grid"><div className="hero-copy"><span className="eyebrow"><span className="live-dot"></span>{t.heroEyebrow}</span>
     <h1>{t.heroTitle}<br/><em>{t.heroAccent}</em></h1><p>{t.heroText}</p>
