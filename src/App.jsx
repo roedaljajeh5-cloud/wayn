@@ -5,6 +5,7 @@ import {getShops,saveShop} from "./lib/db";
 import ShopCard from "./components/ShopCard";
 import ShopMap from "./components/ShopMap";
 import AdminPanel from "./AdminPanel";
+import { Analytics } from "@vercel/analytics/react";
 
 const icons={Utensils,ShoppingBasket,Shirt,Scissors,HeartPulse,Smartphone,Sofa,Car,Wrench,GraduationCap,Store};
 function calculateDistance(lat1, lng1, lat2, lng2) {
@@ -242,5 +243,6 @@ const visible = useMemo(() => {
    <div className="form-actions">{selected.phone&&<a className="primary-button" href={`tel:${selected.phone}`}><Phone size={17}/>{t.call}</a>}{selected.lat&&selected.lng&&<a className="secondary-button" target="_blank" rel="noreferrer" href={`https://www.google.com/maps?q=${selected.lat},${selected.lng}`}>{t.directions}</a>}</div>
   </div></div>}
   <div className="demo-note">{t.localMode}</div>
+  <Analytics />
  </div>;
 }
