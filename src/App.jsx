@@ -26,8 +26,17 @@ export default function App(){
  if(window.location.pathname.replace(/\/$/,"")==="/admin") return <AdminPanel/>;
  const [lang,setLang]=useState("ar"),[shops,setShops]=useState([]),[category,setCategory]=useState("all"),[query,setQuery]=useState(""),[selected,setSelected]=useState(null),[showForm,setShowForm]=useState(false),[menu,setMenu]=useState(false),[loading,setLoading]=useState(true),[notice,setNotice]=useState(""),[userLocation,setUserLocation]=useState(null),[nearbyMode,setNearbyMode]=useState(false);
  const t={...translations[lang],lang},rtl=lang==="ar";
- const [form,setForm]=useState({name:"",category:"",phone:"",address:"",hours:"",description:"",lat:"",lng:""});
-useEffect(()=>{
+const [form,setForm]=useState({
+  name:"",
+  category:"",
+  phone:"",
+  contacts:[],
+  address:"",
+  hours:"",
+  description:"",
+  lat:"",
+  lng:""
+});useEffect(()=>{
   document.documentElement.lang=lang;
   document.documentElement.dir=rtl?"rtl":"ltr";
   document.title=rtl?"وين | WAYN":"WAYN";
