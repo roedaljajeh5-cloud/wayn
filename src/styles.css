@@ -71,3 +71,87 @@
     font-size: 10px;
   }
 }
+.contact-fields,
+.admin-contact-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+}
+
+.contact-fields label,
+.admin-contact-fields h3 {
+  font-weight: 700;
+  margin: 0;
+}
+
+.contact-row,
+.admin-contact-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.contact-row input,
+.admin-contact-row input {
+  flex: 1;
+  min-width: 0;
+}
+
+.contact-row select,
+.admin-contact-row select {
+  min-width: 110px;
+}
+
+.contact-row button,
+.admin-contact-row button {
+  flex-shrink: 0;
+}
+
+.shop-contacts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.shop-contacts .call-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+@media (max-width: 600px) {
+  .contact-row,
+  .admin-contact-row {
+    flex-wrap: wrap;
+  }
+
+  .contact-row input,
+  .admin-contact-row input {
+    width: 100%;
+    flex-basis: 100%;
+  }
+}
+.detail-contacts {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-top: 8px;
+}
+
+.detail-contacts a {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  color: var(--ink);
+  text-decoration: none;
+  font-weight: 600;
+  direction: ltr;
+  gap: 5px;
+}
+
+.detail-contacts a:hover {
+  color: #168b75;
+  text-decoration: underline;
+}

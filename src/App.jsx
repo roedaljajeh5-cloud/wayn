@@ -121,7 +121,32 @@ const visible = useMemo(() => {
 }, [shops, category, query, nearbyMode, userLocation]);
  const scrollTo=id=>{document.getElementById(id)?.scrollIntoView({behavior:"smooth"});setMenu(false);};
  async function submit(e){e.preventDefault();if(!form.name.trim()||!form.category||!form.address.trim()){setNotice(t.required);return;}
-  try{await saveShop({...form,lat:form.lat?Number(form.lat):null,lng:form.lng?Number(form.lng):null});setNotice(t.sent);setForm({name:"",category:"",phone:"",address:"",hours:"",description:"",lat:"",lng:""});setShowForm(false);}
+
+try{
+  await saveShop({
+    ...form,
+    phone:form.contacts?.[0]?.number || "",
+    contacts:form.contacts || [],
+    lat:form.lat?Number(form.lat):null,
+    lng:form.lng?Number(form.lng):null
+  });
+
+  setNotice(t.sent);
+
+  setForm({
+    name:"",
+    category:"",
+    phone:"",
+    contacts:[],
+    address:"",
+    hours:"",
+    description:"",
+    lat:"",
+    lng:""
+  });
+
+  setShowForm(false);
+}
   catch{setNotice(lang==="ar"?"تعذر إرسال الاقتراح. حاول لاحقاً.":"Could not submit. Please try again.");}
  }
  const changeLang=()=>setLang(x=>x==="ar"?"en":"ar");
@@ -261,7 +286,60 @@ const visible = useMemo(() => {
   {showForm&&<div className="modal-backdrop" onClick={()=>setShowForm(false)}><div className="modal" onClick={e=>e.stopPropagation()}><div className="modal-head"><div><span className="section-kicker">{rtl?"ساهم في الدليل":"CONTRIBUTE"}</span><h2>{t.formTitle}</h2><p>{t.formHint}</p></div><button className="icon-button" onClick={()=>setShowForm(false)}><X/></button></div><form onSubmit={submit} className="shop-form">
    <label>{t.shopName} *<input value={form.name} onChange={e=>setForm({...form,name:e.target.value})} required/></label>
    <label>{t.category} *<select value={form.category} onChange={e=>setForm({...form,category:e.target.value})} required><option value="">{t.chooseCategory}</option>{categories.map(c=><option key={c.id} value={c.id}>{rtl?c.name:c.en}</option>)}</select></label>
-   <label>{t.shopPhone}<input value={form.phone} onChange={e=>setForm({...form,phone:e.target.value})} placeholder="+963..."/></label>
+
+<div className="contact-fields">
+  <label>{rtl ? "أرقام التواصل" : "Contact Numbers"}</label>
+
+  {form.contacts.map((contact,index)=>(
+    <div className="contact-row" key={index}>
+      <input
+        value={contact.number}
+        onChange={e=>{
+          const contacts=[...form.contacts];
+          contacts[index]={...contact,number:e.target.value};
+          setForm({...form,contacts,phone:contacts[0]?.number||""});
+        }}
+        placeholder="+963..."
+        type="tel"
+      />
+
+      <select
+        value={contact.type}
+        onChange={e=>{
+          const contacts=[...form.contacts];
+          contacts[index]={...contact,type:e.target.value};
+          setForm({...form,contacts});
+        }}
+      >
+        <option value="mobile">{rtl?"موبايل":"Mobile"}</option>
+        <option value="phone">{rtl?"أرضي":"Landline"}</option>
+        <option value="whatsapp">{rtl?"واتساب":"WhatsApp"}</option>
+      </select>
+
+      <button
+        type="button"
+        onClick={()=>{
+          const contacts=form.contacts.filter((_,i)=>i!==index);
+          setForm({...form,contacts,phone:contacts[0]?.number||""});
+        }}
+      >
+        ✕
+      </button>
+    </div>
+  ))}
+
+  <button
+    type="button"
+    onClick={()=>{
+      setForm({
+        ...form,
+        contacts:[...form.contacts,{number:"",type:"mobile"}]
+      });
+    }}
+  >
+    + {rtl?"إضافة رقم آخر":"Add another number"}
+  </button>
+</div>
    <label>{t.shopAddress} *<input value={form.address} onChange={e=>setForm({...form,address:e.target.value})} required/></label>
    <label>{t.shopHours}<input value={form.hours} onChange={e=>setForm({...form,hours:e.target.value})} placeholder={rtl?"مثال: يومياً 9 صباحاً – 11 مساءً":"e.g. Daily 9 AM – 11 PM"}/></label>
    <label>{t.shopDescription}<textarea rows="3" value={form.description} onChange={e=>setForm({...form,description:e.target.value})}/></label>
@@ -269,9 +347,90 @@ const visible = useMemo(() => {
    <div className="form-actions"><button type="button" className="secondary-button" onClick={()=>setShowForm(false)}>{t.cancel}</button><button className="primary-button" type="submit">{t.send}</button></div>
   </form></div></div>}
   {selected&&<div className="modal-backdrop" onClick={()=>setSelected(null)}><div className="modal detail-modal" onClick={e=>e.stopPropagation()}><div className="modal-head"><div><span className="section-kicker">{rtl?"تفاصيل المحل":"BUSINESS DETAILS"}</span><h2>{selected.name}</h2><p>{categories.find(c=>c.id===selected.category)?.[rtl?"name":"en"]}</p></div><button className="icon-button" onClick={()=>setSelected(null)}><X/></button></div>
-   <div className="detail-list"><div><MapPin/><span><b>{t.address}</b>{selected.address}</span></div><div><Phone/><span><b>{t.phone}</b>{selected.phone||t.notAvailable}</span></div><div><Clock/><span><b>{t.hours}</b>{selected.hours||t.notAvailable}</span></div></div>
+<div className="detail-list">
+  <div>
+    <MapPin/>
+    <span>
+      <b>{t.address}</b>
+      {selected.address}
+    </span>
+  </div>
+
+  <div>
+    <Phone/>
+    <span>
+      <b>{t.phone}</b>
+
+      {(selected.contacts?.length
+        ? selected.contacts
+        : selected.phone
+          ? [{number:selected.phone,type:"phone"}]
+          : []
+      ).length > 0 ? (
+        <div className="detail-contacts">
+          {(selected.contacts?.length
+            ? selected.contacts
+            : [{number:selected.phone,type:"phone"}]
+          ).map((contact,index)=>{
+            const whatsapp=contact.type==="whatsapp";
+            const number=contact.number||"";
+
+            return (
+              <a
+                key={index}
+                href={whatsapp
+                  ? `https://wa.me/${number.replace(/\D/g,"")}`
+                  : `tel:${number}`}
+                target={whatsapp?"_blank":undefined}
+                rel={whatsapp?"noopener noreferrer":undefined}
+              >
+                {contact.type==="whatsapp"
+                  ? (rtl?"واتساب":"WhatsApp")
+                  : contact.type==="mobile"
+                    ? (rtl?"موبايل":"Mobile")
+                    : (rtl?"أرضي":"Landline")
+                }
+                {" — "}
+                {number}
+              </a>
+            );
+          })}
+        </div>
+      ) : t.notAvailable}
+    </span>
+  </div>
+
+  <div>
+    <Clock/>
+    <span>
+      <b>{t.hours}</b>
+      {selected.hours||t.notAvailable}
+    </span>
+  </div>
+</div>
    {selected.description&&<p className="detail-description">{selected.description}</p>}
-   <div className="form-actions">{selected.phone&&<a className="primary-button" href={`tel:${selected.phone}`}><Phone size={17}/>{t.call}</a>}{selected.lat&&selected.lng&&<a className="secondary-button" target="_blank" rel="noreferrer" href={`https://www.google.com/maps?q=${selected.lat},${selected.lng}`}>{t.directions}</a>}</div>
+<div className="form-actions">
+  {(selected.contacts?.find(c=>c.type!=="whatsapp"&&c.number)?.number || selected.phone) && (
+    <a
+      className="primary-button"
+      href={`tel:${selected.contacts?.find(c=>c.type!=="whatsapp"&&c.number)?.number || selected.phone}`}
+    >
+      <Phone size={17}/>
+      {t.call}
+    </a>
+  )}
+
+  {selected.lat&&selected.lng&&(
+    <a
+      className="secondary-button"
+      target="_blank"
+      rel="noreferrer"
+      href={`https://www.google.com/maps?q=${selected.lat},${selected.lng}`}
+    >
+      {t.directions}
+    </a>
+  )}
+</div>
   </div></div>}
   <div className="stats-section">
   <div className="stats-card">
