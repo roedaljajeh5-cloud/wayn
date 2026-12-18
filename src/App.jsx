@@ -1,8 +1,7 @@
 import React,{useEffect,useMemo,useState} from "react";
 import {Search,MapPin,Phone,Clock,Plus,Menu,X,Store,ArrowDown,Globe2,Utensils,ShoppingBasket,Shirt,Scissors,HeartPulse,Smartphone,Sofa,Car,Wrench,GraduationCap,ChevronLeft,ChevronRight,CheckCircle2,MapPinned} from "lucide-react";
 import {categories,translations} from "./data";
-import {getShops,saveShop} from "./lib/db";
-import ShopCard from "./components/ShopCard";
+import {getShops,saveShop,registerVisit,getPublicStats} from "./lib/db";import ShopCard from "./components/ShopCard";
 import ShopMap from "./components/ShopMap";
 import AdminPanel from "./AdminPanel";
 import { Analytics } from "@vercel/analytics/react";
@@ -33,7 +32,22 @@ useEffect(()=>{
   document.documentElement.dir=rtl?"rtl":"ltr";
   document.title=rtl?"وين | WAYN":"WAYN";
 },[lang,rtl]); useEffect(()=>{getShops().then(setShops).catch(()=>setNotice("تعذر تحميل البيانات. تحقق من إعداد قاعدة البيانات.")).finally(()=>setLoading(false));},[]);
- const normalizeSearch = (value) =>
+const [stats,setStats]=useState(null);
+
+useEffect(()=>{
+  async function loadStats(){
+    try{
+      await registerVisit();
+      const result=await getPublicStats();
+      setStats(result);
+    }catch(error){
+      console.error("Stats error:",error);
+    }
+  }
+
+  loadStats();
+},[]);
+const normalizeSearch = (value) =>
   String(value || "")
     .trim()
     .toLowerCase()
@@ -242,6 +256,25 @@ const visible = useMemo(() => {
    {selected.description&&<p className="detail-description">{selected.description}</p>}
    <div className="form-actions">{selected.phone&&<a className="primary-button" href={`tel:${selected.phone}`}><Phone size={17}/>{t.call}</a>}{selected.lat&&selected.lng&&<a className="secondary-button" target="_blank" rel="noreferrer" href={`https://www.google.com/maps?q=${selected.lat},${selected.lng}`}>{t.directions}</a>}</div>
   </div></div>}
+  <div className="stats-section">
+  <div className="stats-card">
+    <span>👁️</span>
+    <strong>{Number(stats?.visits ?? 0).toLocaleString()}</strong>
+    <p>{rtl?"إجمالي الزيارات":"Total Visits"}</p>
+  </div>
+
+  <div className="stats-card">
+    <span>🏪</span>
+    <strong>{Number(stats?.published_shops ?? 0).toLocaleString()}</strong>
+    <p>{rtl?"المحلات المنشورة":"Published Shops"}</p>
+  </div>
+
+  <div className="stats-card">
+    <span>🤝</span>
+    <strong>{Number(stats?.pending_suggestions ?? 0).toLocaleString()}</strong>
+    <p>{rtl?"اقتراحات قيد المراجعة":"Pending Suggestions"}</p>
+  </div>
+</div>
   <div className="demo-note">{t.localMode}</div>
   <Analytics />
  </div>;

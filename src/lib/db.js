@@ -58,3 +58,20 @@ export async function signOutAdmin(){if(supabase)await supabase.auth.signOut();}
 export async function getAdminShops(){if(!supabase)throw new Error("SUPABASE_NOT_CONFIGURED");const {data,error}=await supabase.from("shops").select("*").order("created_at",{ascending:false});if(error)throw error;return data||[];}
 export async function updateShop(id,changes){if(!supabase)throw new Error("SUPABASE_NOT_CONFIGURED");const {data,error}=await supabase.from("shops").update(changes).eq("id",id).select().single();if(error)throw error;return data;}
 export async function deleteShop(id){if(!supabase)throw new Error("SUPABASE_NOT_CONFIGURED");const {error}=await supabase.from("shops").delete().eq("id",id);if(error)throw error;}
+export async function registerVisit(){
+  if(!supabase) return null;
+
+  const {data,error}=await supabase.rpc("increment_site_visit");
+
+  if(error) throw error;
+  return data;
+}
+
+export async function getPublicStats(){
+  if(!supabase) return null;
+
+  const {data,error}=await supabase.rpc("get_public_stats");
+
+  if(error) throw error;
+  return Array.isArray(data)?data[0]:data;
+}
