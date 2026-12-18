@@ -35,17 +35,25 @@ useEffect(()=>{
 const [stats,setStats]=useState(null);
 
 useEffect(()=>{
+  let active=true;
+
   async function loadStats(){
     try{
-      await registerVisit();
       const result=await getPublicStats();
-      setStats(result);
+      if(active && result) setStats(result);
     }catch(error){
       console.error("Stats error:",error);
     }
   }
 
   loadStats();
+
+  const interval=setInterval(loadStats,15000);
+
+  return ()=>{
+    active=false;
+    clearInterval(interval);
+  };
 },[]);
 const normalizeSearch = (value) =>
   String(value || "")
